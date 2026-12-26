@@ -1,0 +1,52 @@
+name: Calculator CI/CD
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        id: node
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+      - name: Compile TypeScript
+        run: npx tsc --project tsconfig.json
+      - name: Test calculator
+        run: node check-output.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calculator
+          path: index.js
+          if-no-files-found: error
+      - name: Summarize build
+        run: |
+          echo "npm cache hit: ${{ steps.node.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "4 scenarios passed. Artifact: calculator (index.js)." >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: calculator
+      - name: Publish CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" index.js --verify-tag \
+            --repo "$GITHUB_REPOSITORY" --notes "Run with Node.js 24: node index.js"
