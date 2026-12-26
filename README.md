@@ -16,6 +16,14 @@ npx tsc --project tsconfig.json
 node index.js
 ```
 
+## Сборка и выпуск
+
+При каждом push и открытии или обновлении pull request [GitHub Actions](https://github.com/Teameight186/VibeCodingHomework4/actions) собирает проект на Ubuntu с Node.js 24. После компиляции команда `node check-output.cjs` сравнивает весь вывод программы с четырьмя ожидаемыми строками.
+
+В успешном запуске откройте раздел Artifacts и скачайте `calculator`. Распакуйте архив и выполните `node index.js`. Для запуска готового файла достаточно Node.js.
+
+При отправке тега вида `v1.0.0` вторая задача публикует проверенный `index.js` в [GitHub Releases](https://github.com/Teameight186/VibeCodingHomework4/releases).
+
 ## Проверочные заказы
 
 | Товар | Цена единицы, ₽ | Количество | Получение | Срочность |
